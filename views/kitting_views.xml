@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_kitting_list" model="ir.ui.view">
+        <field name="name">kitting.kitting.list</field>
+        <field name="model">kitting.kitting</field>
+        <field name="arch" type="xml">
+            <list string="Kittings">
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="validity_date"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="show"/>
+                <field name="quantity"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="price" widget="monetary" optional="show"/>
+                <field name="total_price" widget="monetary" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'confirmed'"
+                       decoration-success="state in ('approved', 'done')"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_kitting_kanban" model="ir.ui.view">
+        <field name="name">kitting.kitting.kanban</field>
+        <field name="model">kitting.kitting</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="image" widget="image" class="oe_avatar"/>
+                        <field name="name"/>
+                        <field name="user_id" widget="many2one_avatar_user"/>
+                        <field name="total_price" widget="monetary"/>
+                        <footer>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'draft'"
+                                   decoration-warning="state == 'confirmed'"
+                                   decoration-success="state in ('approved', 'done')"
+                                   decoration-danger="state == 'rejected'"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_kitting_form" model="ir.ui.view">
+        <field name="name">kitting.kitting.form</field>
+        <field name="model">kitting.kitting</field>
+        <field name="arch" type="xml">
+            <form string="Kitting">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_done" type="object" string="Done"
+                            class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ('confirmed', 'approved')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_similar_kittings" type="object"
+                                class="oe_stat_button" icon="fa-cubes">
+                            <field name="similar_kitting_count" widget="statinfo" string="Similar Kits"/>
+                        </button>
+                    </div>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                        <field name="tag_ids" widget="many2many_tags"
+                               options="{'color_field': 'color'}"
+                               readonly="state not in ('draft', 'confirmed')"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="validity_date" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="user_id" widget="many2one_avatar_user"
+                                   readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="quantity" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="price" widget="monetary"
+                                   readonly="state not in ('draft', 'confirmed')"/>
+                        </group>
+                        <group>
+                            <field name="total_price" widget="monetary"/>
+                            <field name="reject_reason" invisible="state != 'rejected'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Components" name="components">
+                            <field name="line_ids" readonly="state not in ('draft', 'confirmed')">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="price" widget="monetary"/>
+                                    <field name="total_price" widget="monetary" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_kitting_search" model="ir.ui.view">
+        <field name="name">kitting.kitting.search</field>
+        <field name="model">kitting.kitting</field>
+        <field name="arch" type="xml">
+            <search string="Kittings">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="tag_ids"/>
+                <field name="line_ids" string="Product"
+                       filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="filter_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="filter_rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="filter_my" string="My Kittings" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_user" string="Responsible" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_validity" string="Validity Date" context="{'group_by': 'validity_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_kitting_tag_list" model="ir.ui.view">
+        <field name="name">kitting.tag.list</field>
+        <field name="model">kitting.tag</field>
+        <field name="arch" type="xml">
+            <list string="Tags" editable="bottom">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_kitting_tag_form" model="ir.ui.view">
+        <field name="name">kitting.tag.form</field>
+        <field name="model">kitting.tag</field>
+        <field name="arch" type="xml">
+            <form string="Tag">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="color" widget="color_picker"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_kitting" model="ir.actions.act_window">
+        <field name="name">Kittings</field>
+        <field name="res_model">kitting.kitting</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_kitting_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a kitting</p>
+            <p>Group component products into a kit, then confirm, approve and mark it done.</p>
+        </field>
+    </record>
+
+    <record id="action_kitting_tag" model="ir.actions.act_window">
+        <field name="name">Tags</field>
+        <field name="res_model">kitting.tag</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_kitting_root"
+              name="Kitting"
+              sequence="45"
+              groups="kitting.group_kitting_user"/>
+    <menuitem id="menu_kitting"
+              name="Kittings"
+              parent="menu_kitting_root"
+              action="action_kitting"
+              sequence="10"/>
+    <menuitem id="menu_kitting_config"
+              name="Configuration"
+              parent="menu_kitting_root"
+              sequence="90"
+              groups="kitting.group_kitting_manager"/>
+    <menuitem id="menu_kitting_tag"
+              name="Tags"
+              parent="menu_kitting_config"
+              action="action_kitting_tag"
+              sequence="10"/>
+</odoo>

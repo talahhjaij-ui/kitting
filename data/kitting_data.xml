@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_kitting" model="ir.sequence">
+        <field name="name">Kitting</field>
+        <field name="code">kitting.kitting</field>
+        <field name="prefix">KIT/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="tag_standard" model="kitting.tag">
+        <field name="name">Standard</field>
+        <field name="color">1</field>
+    </record>
+    <record id="tag_seasonal" model="kitting.tag">
+        <field name="name">Seasonal</field>
+        <field name="color">3</field>
+    </record>
+    <record id="tag_priority" model="kitting.tag">
+        <field name="name">Priority</field>
+        <field name="color">9</field>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_kitting_user,Kitting user,kitting.kitting,kitting.group_kitting_user,cru,
+access_kitting_manager,Kitting manager,kitting.kitting,kitting.group_kitting_manager,crud,
+access_kitting_line_user,Kitting line user,kitting.line,kitting.group_kitting_user,cru,
+access_kitting_line_manager,Kitting line manager,kitting.line,kitting.group_kitting_manager,crud,
+access_kitting_tag_user,Kitting tag user,kitting.tag,kitting.group_kitting_user,r,
+access_kitting_tag_manager,Kitting tag manager,kitting.tag,kitting.group_kitting_manager,crud,
+access_kitting_reject_wizard_user,Reject wizard user,kitting.reject.wizard,kitting.group_kitting_user,cru,
+access_kitting_reject_wizard_manager,Reject wizard manager,kitting.reject.wizard,kitting.group_kitting_manager,crud,
